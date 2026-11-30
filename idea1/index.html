@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>まなびの本棚｜読書ルート診断</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f4ee;color:#25352d;font-family:system-ui,sans-serif;line-height:1.65}header{background:#23463e;color:white;padding:36px 20px}header>div,main{max-width:980px;margin:auto}header small{letter-spacing:.18em;color:#d2e3c8}h1{font-size:clamp(30px,6vw,46px);margin:6px 0}h2{font-size:20px;margin:0 0 18px}p{margin:8px 0}main{padding:22px 16px 40px}.layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:20px;align-items:start}.panel{background:#fff;border:1px solid #dfded4;border-radius:18px;padding:22px;box-shadow:0 4px 18px #25352d08;margin-bottom:16px}label,legend{font-weight:700}label.field{display:block;margin:18px 0 7px}select,input,button{font:inherit}select,input[type=number]{width:100%;border:1px solid #9daea4;border-radius:9px;padding:11px;background:white;color:inherit;min-height:46px}input[type=range]{width:100%;accent-color:#386d56;min-height:40px}fieldset{border:0;padding:0;margin:20px 0}.choice{display:flex;align-items:center;gap:10px;border:1px solid #dce3da;border-radius:10px;padding:10px;margin:8px 0;cursor:pointer}.choice:has(input:checked){background:#edf4e9;border-color:#386d56}.choice input{accent-color:#386d56;width:20px;height:20px}.choice small{display:block;font-weight:400;color:#526458}button{background:#386d56;border:1px solid #386d56;color:white;padding:12px 16px;border-radius:10px;font-weight:700;cursor:pointer;min-height:46px}button.secondary{background:white;color:#27543f}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #cc9641;outline-offset:3px}.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}.actions button:first-child{flex:1}.muted{color:#526458;font-size:13px}.pill{display:inline-block;background:#eaf1e6;border-radius:20px;padding:3px 10px;font-size:12px}.metrics{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0 20px}.metric{background:#edf3e9;border-radius:12px;padding:12px}.metric strong{display:block;font-size:clamp(20px,4vw,27px);font-variant-numeric:tabular-nums}.route{list-style:none;padding:0;margin:0}.book{display:grid;grid-template-columns:44px 1fr;gap:12px;padding:16px 0;border-bottom:1px solid #e1e5dc}.book:last-child{border:0}.number{background:#23463e;color:white;border-radius:8px;width:40px;height:54px;display:grid;place-items:center;font-weight:bold;box-shadow:inset 4px 0 #78a28c}.book h3{font-size:17px;margin:5px 0}.price{font-weight:bold;color:#28583d}.task{font-size:13px;color:#526458}.check{display:flex;align-items:center;gap:8px;font-size:14px;margin-top:10px;font-weight:400}.check input{width:20px;height:20px;accent-color:#386d56}.note{font-size:13px;padding:12px;background:#fff5df;border:1px solid #e6d7ad;border-radius:10px}.error{color:#9c3325;font-weight:bold}progress{width:100%;height:12px;accent-color:#386d56}footer{text-align:center;color:#526458;font-size:12px}@media(max-width:720px){.layout{grid-template-columns:1fr}header{padding:26px 16px}.panel{padding:17px}}@media print{header{background:white;color:black;padding:0}.controls,.actions,footer{display:none}.layout{display:block}.panel{box-shadow:none}.book{break-inside:avoid}body{background:white}}
+</style></head><body>
+<header><div><small>学生のための読書コンパス</small><h1>まなびの本棚</h1><p>気になる分野から、自分だけの読書ルートを見つけよう。</p></div></header>
+<main><p class="note"><strong>体験版：</strong> 掲載書籍・価格はすべて架空のサンプルです。実在書籍の在庫や販売価格ではありません。</p>
+<div class="layout"><section class="panel controls"><h2>01　あなたの学びについて</h2>
+<form id="form"><label class="field" for="topic">興味のある分野</label><select id="topic"></select>
+<fieldset><legend>現在の知識量</legend>
+<label class="choice"><input type="radio" name="level" value="0" checked><span>はじめて<small>予備知識なし。基礎から知りたい。</small></span></label>
+<label class="choice"><input type="radio" name="level" value="1"><span>少し知っている<small>用語や基本的な考え方は知っている。</small></span></label>
+<label class="choice"><input type="radio" name="level" value="2"><span>もっと深めたい<small>基本を学んだので実践・応用に進みたい。</small></span></label></fieldset>
+<label class="field" for="budget">購入予算（円）</label><input id="budget" type="number" min="0" max="10000" step="1" value="4000" required><input id="range" type="range" min="0" max="10000" step="100" value="4000" aria-label="購入予算スライダー"><p class="muted">0〜10,000円。予算内で無理なく選びます。</p>
+<div class="actions"><button type="submit">読書ルートを診断する</button><button type="button" class="secondary" id="reset">リセット</button></div><p id="error" class="error" role="alert"></p></form></section>
+<section class="panel" id="result" aria-labelledby="resultTitle"><h2 id="resultTitle">02　おすすめの読書ルート</h2><div id="summary" aria-live="polite"></div><div id="detail"></div><div class="actions"><button id="print" type="button" class="secondary">読書リストを印刷・PDF保存</button></div></section></div>
+<footer>まなびの本棚　｜　入力内容は外部に送信されません。</footer></main>
+<script>
+'use strict';
+const catalog={"プログラミング":[["コードのはじめの一歩",880,"変数・条件分岐・繰り返しを学ぶ"],["図解でわかるプログラム設計",1320,"処理の分解と関数を理解する"],["小さなアプリを作ってみよう",1650,"実際にミニアプリを設計する"],["アルゴリズムの探究ノート",1980,"効率とデータ構造を比較する"]],"心理学":[["こころのしくみ入門",770,"認知・感情の基本を知る"],["行動を読み解く心理学",1210,"行動と環境の関係を学ぶ"],["心理学の実験ノート",1540,"仮説と実験方法を学ぶ"],["認知科学への橋渡し",1870,"記憶と意思決定を深く考える"]],"経済・ビジネス":[["お金と社会のはじめ方",880,"市場と価格の基本を知る"],["図解で学ぶ経済のしくみ",1320,"需要・供給と経済指標を理解する"],["小さな商売のケーススタディ",1650,"事例から経営判断を考える"],["経済データの読み方",1980,"統計を使って仮説を検討する"]],"美術・デザイン":[["絵を見るための小さな教室",770,"色・構図・鑑賞の基本を知る"],["時代でたどる美術の物語",1320,"美術の歴史と背景を学ぶ"],["デザイン実践ワークブック",1540,"構図や配色を実践する"],["視覚表現を考える",1870,"作品の意図と表現を批評する"]],"自然科学":[["身近な科学の入口",880,"観察と科学の基本を知る"],["図解でつなぐ物理と化学",1320,"物質とエネルギーを学ぶ"],["自分で試す科学実験",1540,"安全な観察・実験を計画する"],["科学的思考の探究",1980,"証拠と仮説を評価する"]],"歴史・社会":[["歴史を読む最初の地図",770,"時代と地域の全体像を知る"],["社会を変えた出来事の読み方",1210,"出来事の背景と因果を学ぶ"],["史料から考える歴史",1540,"複数の史料を比較する"],["歴史と現代社会の接点",1870,"歴史的解釈を深める"]]};
+const $=id=>document.getElementById(id), yen=n=>n.toLocaleString('ja-JP')+'円';
+const levels=['入門','基礎','実践','応用'], tasks=['知らなかった用語を3つメモする','学んだ仕組みを自分の言葉で説明する','練習問題や小さな課題に取り組む','疑問を1つ選び、根拠を整理する'];
+Object.keys(catalog).forEach(t=>{$('topic').add(new Option(t,t))});
+// 前提知識を飛ばさない連続したルートを、予算内で最大3冊選ぶ。
+function choose(books,start,budget){const selected=[];let total=0;for(let i=start;i<books.length&&selected.length<3;i++){if(total+books[i][1]>budget)break;selected.push({index:i,book:books[i]});total+=books[i][1]}return {selected,total}}
+function node(tag,txt,cls){const e=document.createElement(tag);if(txt!==undefined)e.textContent=txt;if(cls)e.className=cls;return e}
+let lastKey='', completed=new Set();
+function render(){
+ const budget=$('budget').valueAsNumber,topic=$('topic').value,start=Number(document.querySelector('input[name=level]:checked').value);
+ if(!Number.isInteger(budget)||budget<0||budget>10000){$('error').textContent='0〜10,000円の整数を入力してください。';$('summary').textContent='入力を確認してください。';$('detail').replaceChildren();$('print').disabled=true;return}
+ $('error').textContent='';$('range').value=budget;
+ const books=catalog[topic],{selected,total}=choose(books,start,budget);
+ const key=JSON.stringify([topic,start,selected.map(x=>x.index)]);if(key!==lastKey){completed.clear();lastKey=key}
+ $('summary').replaceChildren(node('span',topic+' ／ '+levels[start]+'から','pill'),node('p',selected.length?selected.length+'冊を順番に読んでみましょう。':'予算内で開始できる本がありません。'));
+ const metrics=node('div',undefined,'metrics');
+ for(const [label,val] of [['合計金額',yen(total)],['予算の残り',yen(budget-total)]]){const m=node('div',undefined,'metric');m.append(node('span',label,'muted'),node('strong',val));metrics.append(m)}$('summary').append(metrics);
+ $('detail').replaceChildren();$('print').disabled=!selected.length;
+ if(!selected.length){$('detail').append(node('p','最初の本「'+books[start][0]+'」には'+yen(books[start][1]-budget)+'の追加予算が必要です。図書館で探すことも検討してください。','note'));return}
+ const progressLabel=node('p',undefined,'muted'),progress=document.createElement('progress');progress.max=selected.length;progress.setAttribute('aria-label','読了進捗');
+ function updateProgress(){progress.value=completed.size;progressLabel.textContent='読了：'+completed.size+' / '+selected.length+'冊'}
+ updateProgress();$('detail').append(progressLabel,progress);
+ const list=node('ol',undefined,'route');
+ selected.forEach(({index,book},i)=>{const li=node('li',undefined,'book'),body=node('div');const number=node('span',String(i+1),'number');number.setAttribute('aria-label','読む順番 '+(i+1));body.append(node('span',levels[index]+' ・ 架空書籍','pill'),node('h3',book[0]),node('span',yen(book[1]),'price'),node('p',book[2]),node('p','読んだ後のミッション：'+tasks[index],'task'));const label=node('label',undefined,'check'),check=document.createElement('input');check.type='checkbox';check.checked=completed.has(index);check.addEventListener('change',()=>{if(check.checked)completed.add(index);else completed.delete(index);updateProgress()});label.append(check,document.createTextNode('読み終えた'));body.append(label);li.append(number,body);list.append(li)});
+ $('detail').append(list);
+ const next=start+selected.length;if(next<books.length){const short=Math.max(0,books[next][1]-(budget-total));$('detail').append(node('p','次の候補：'+books[next][0]+'（'+yen(books[next][1])+'）'+(short?'。続けて購入するにはあと'+yen(short)+'必要です。':'。今回は最大3冊まで提案しています。'),'note'))}
+ $('detail').append(node('p','選定方法：知識量に対応する段階から、途中の段階を飛ばさず、予算内で最大3冊を提案します。読了チェックはページを閉じると消えます。','muted'));
+}
+$('form').addEventListener('submit',e=>{e.preventDefault();render();$('result').scrollIntoView({block:'start',behavior:'smooth'})});
+$('form').addEventListener('input',e=>{if(e.target===$('range'))$('budget').value=$('range').value;render()});
+$('reset').addEventListener('click',()=>{$('form').reset();completed.clear();lastKey='';render()});
+$('print').addEventListener('click',()=>window.print());render();
+</script></body></html>
